@@ -1,0 +1,111 @@
+{
+	"info": {
+		"_postman_id": "ca49ab2c-3283-41e6-b7f3-6367ca4ed164",
+		"name": "Pipeline",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50150123",
+		"_collection_link": "https://pranalihonrao-2380521.postman.co/workspace/pranali's-Workspace~ac88fb65-c77d-48f8-83d7-c303d8300472/collection/50150123-ca49ab2c-3283-41e6-b7f3-6367ca4ed164?action=share&source=collection_link&creator=50150123"
+	},
+	"item": [
+		{
+			"name": "status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Basic response checks\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response is JSON\", function () {\r",
+							"    pm.response.to.be.withBody;\r",
+							"    pm.response.to.be.json;\r",
+							"});\r",
+							"\r",
+							"// Parse JSON\r",
+							"let json;\r",
+							"try {\r",
+							"    json = pm.response.json();\r",
+							"} catch (e) {\r",
+							"    pm.test(\"Body is valid JSON\", () => { throw e; });\r",
+							"}\r",
+							"\r",
+							"// Field existence\r",
+							"pm.test(\"Contains id, message, timestamp\", function () {\r",
+							"    pm.expect(json).to.have.property(\"id\");\r",
+							"    pm.expect(json).to.have.property(\"message\");\r",
+							"    pm.expect(json).to.have.property(\"timestamp\");\r",
+							"});\r",
+							"\r",
+							"// id is UUID v4\r",
+							"pm.test(\"id is valid UUID v4\", function () {\r",
+							"    const uuidV4Regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;\r",
+							"    pm.expect(json.id).to.match(uuidV4Regex);\r",
+							"});\r",
+							"\r",
+							"// message content\r",
+							"pm.test(\"message is expected\", function () {\r",
+							"    pm.expect(json.message).to.be.a(\"string\");\r",
+							"    pm.expect(json.message).to.eql(\"StepUp Pipeline is running\");\r",
+							"    // if you prefer partial match:\r",
+							"    // pm.expect(json.message).to.include(\"Pipeline is running\");\r",
+							"});\r",
+							"\r",
+							"// timestamp is numeric and reasonable\r",
+							"pm.test(\"timestamp is numeric and plausible\", function () {\r",
+							"    // allow string or number timestamp\r",
+							"    const ts = Number(json.timestamp);\r",
+							"    pm.expect(Number.isFinite(ts)).to.be.true;\r",
+							"    // plausible range: after 2000-01-01 and before now + 1 day\r",
+							"    const earliest = new Date(\"2000-01-01\").getTime();\r",
+							"    const latest = Date.now() + 24*60*60*1000;\r",
+							"    pm.expect(ts).to.be.at.least(earliest);\r",
+							"    pm.expect(ts).to.be.at.most(latest);\r",
+							"});\r",
+							"\r",
+							"// response time\r",
+							"pm.test(\"Response time is under 1000ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+							"});\r",
+							"\r",
+							"// optional: save id to collection variable for downstream requests\r",
+							"if (json.id) {\r",
+							"    pm.collectionVariables.set(\"statusId\", json.id);\r",
+							"    pm.test(\"Saved id to collection variable 'statusId'\", () => {\r",
+							"        pm.expect(pm.collectionVariables.get(\"statusId\")).to.eql(json.id);\r",
+							"    });\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/status",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"status"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "statusId",
+			"value": ""
+		}
+	]
+}
